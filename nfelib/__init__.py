@@ -28,82 +28,25 @@ class CommonMixin:
     @classmethod
     def from_xml(cls, xml: str, config: ParserConfig = None) -> Any:
         """Parse xml and return an instance of the class."""
-        if config is None:
-            return XmlParser().from_string(xml)
-        return XmlParser(config=config).from_string(xml)
+        pass
 
     @classmethod
     def from_path(cls, path: str) -> Any:
         """Parse xml at given path and return an instance of the class."""
-        xml = Path(path).read_text()
-        return cls.from_xml(xml)
+        pass
 
     @classmethod
     def schema_validation(cls, xml: str, schema_path: Optional[str] = None) -> list:
         """Validate xml against xsd schema at given path."""
-        validation_messages = []
-        doc_etree = etree.fromstring(xml.encode("utf-8"))
-        if schema_path is None:
-            if cls.schema_path is not None:
-                schema_path = cls.schema_path
-            else:
-                schema_path = cls._get_schema_path()
-        xmlschema_doc = etree.parse(schema_path)
-        parser = etree.XMLSchema(xmlschema_doc)
-
-        if not parser.validate(doc_etree):
-            for e in parser.error_log:
-                validation_messages.append(e.message)
-        return validation_messages
+        pass
 
     @classmethod
     def _get_package(cls) -> str:
-        return cls.__module__.split("nfelib.")[1].split(".bindings")[0].split("_")[0]
+        pass
 
     @classmethod
     def _get_schema_path(cls) -> str:
-        package = cls._get_package()
-        if package == "nfe":
-            return os.path.join(
-                os.path.dirname(__file__),
-                "nfe",
-                "schemas",
-                "v4_0",
-                "nfe_v4.00.xsd",
-            )
-        if package == "nfse":
-            return os.path.join(
-                os.path.dirname(__file__),
-                "nfse",
-                "schemas",
-                "v1_0",
-                "DPS_v1.00.xsd",
-            )
-        if package == "mdfe":
-            return os.path.join(
-                os.path.dirname(__file__),
-                "mdfe",
-                "schemas",
-                "v3_0",
-                "mdfe_v3.00.xsd",
-            )
-        if package == "cte":
-            return os.path.join(
-                os.path.dirname(__file__),
-                "cte",
-                "schemas",
-                "v4_0",
-                "cte_v4.00.xsd",
-            )
-        if package == "bpe":
-            return os.path.join(
-                os.path.dirname(__file__),
-                "bpe",
-                "schemas",
-                "v1_0",
-                "bpe_v1.00.xsd",
-            )
-        return "undef"
+        pass
 
     @classmethod
     def sign_xml(
@@ -119,18 +62,7 @@ class CommonMixin:
         You can use the CERT_FILE and CERT_PASSWORD environment
         variables to do tests with a real certificate data.
         """
-        try:
-            from erpbrasil.assinatura import certificado as cert
-            from erpbrasil.assinatura.assinatura import Assinatura
-        except ImportError:
-            raise (RuntimeError("erpbrasil.assinatura package is not installed!"))
-
-        certificate = cert.Certificado(
-            arquivo=environ.get("CERT_FILE", pkcs12_data),
-            senha=environ.get("CERT_PASSWORD", pkcs12_password),
-        )
-        xml_etree = etree.fromstring(xml.encode("utf-8"))
-        return Assinatura(certificate).assina_xml2(xml_etree, doc_id)
+        pass
 
     def to_xml(
         self,
@@ -142,45 +74,11 @@ class CommonMixin:
         pretty_print: Optional[str] = None,  # deprecated
     ) -> str:
         """Serialize binding as xml. You can fill the signature params to sign it."""
-        if xsdata.__version__.split(".")[0] in ("20", "21", "22", "23"):
-            serializer = XmlSerializer(
-                config=SerializerConfig(pretty_print=pretty_print)
-            )
-        else:
-            # deal with pretty_print deprecation in xsdata >= 24:
-            if indent is True:  # (means pretty_print was passed)
-                indent = "  "
-            if pretty_print:
-                warnings.warn(
-                    "Setting `pretty_print` is deprecated, use `indent` instead",
-                    DeprecationWarning,
-                )
-                indent = "  "
-            elif pretty_print is False:
-                indent = ""
-
-            if pkcs12_data:
-                indent = ""
-
-            serializer = XmlSerializer(config=SerializerConfig(indent=indent))
-
-        if ns_map is None:
-            if self.namespace:
-                ns_map = {None: self.namespace}
-            elif hasattr(self.Meta, "namespace"):
-                ns_map = {None: self.Meta.namespace}
-            else:
-                package = self._get_package()
-                ns_map = {None: f"http://www.portalfiscal.inf.br/{package}"}
-        xml = serializer.render(obj=self, ns_map=ns_map)
-        if pkcs12_data:
-            return self.sign_xml(xml, pkcs12_data, pkcs12_password, doc_id=doc_id)
-        return xml
+        pass
 
     def validate_xml(self, schema_path: Optional[str] = None) -> list:
         """Serialize binding as xml, validate it and return possible errors."""
-        xml = self.to_xml()
-        return self.schema_validation(xml, schema_path)
+        pass
 
     def to_pdf(
         self,
@@ -191,26 +89,7 @@ class CommonMixin:
         doc_id: Optional[str] = None,
     ) -> bytes:
         """Serialize binding into pdf bytes."""
-        xml = self.to_xml()
-        if pkcs12_data:
-            xml = self.sign_xml(xml, pkcs12_data, pkcs12_password, doc_id)
-
-        if engine == "brazilfiscalreport":
-            try:
-                from brazilfiscalreport.danfe import Danfe
-            except ImportError:
-                raise (RuntimeError("the BrazilFiscalReport package is not installed!"))
-            return bytes(
-                Danfe(
-                    xml=xml,
-                    config=config,
-                ).output()
-            )
-        try:
-            from erpbrasil.edoc.pdf import base
-        except ImportError:
-            raise (RuntimeError("the erpbrasil.edoc.pdf package is not installed!"))
-        return base.ImprimirXml.imprimir(string_xml=xml)
+        pass
 
     # this was an attempt to keep the signature inside the
     # binding before serializing it again. But at the moment it fails

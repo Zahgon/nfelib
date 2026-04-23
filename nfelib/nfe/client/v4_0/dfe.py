@@ -149,31 +149,4 @@ class DfeClient(FiscalClient):
         :return: Retorna uma estrutura contendo as estruturas de envio
         e retorno preenchidas
         """
-        if not ultimo_nsu and not nsu_especifico and not chave:
-            return None
-
-        distNSU = consNSU = consChNFe = None
-        if ultimo_nsu:
-            distNSU = DistDfeInt.DistNsu(ultNSU=ultimo_nsu)
-        if nsu_especifico:
-            consNSU = DistDfeInt.ConsNsu(NSU=nsu_especifico)
-        if chave:
-            consChNFe = DistDfeInt.ConsChNfe(chNFe=chave)
-
-        if (distNSU and consNSU) or (distNSU and consChNFe) or (consNSU and consChNFe):
-            # TODO: Raise?
-            return None
-
-        return self.send(
-            NfeDistribuicaoDfeSoapNfeDistDfeInteresse,
-            DistDfeInt(
-                versao=self.versao,
-                tpAmb=self.ambiente,
-                cUFAutor=self.uf,
-                CNPJ=cnpj_cpf if len(cnpj_cpf) > 11 else None,
-                CPF=cnpj_cpf if len(cnpj_cpf) <= 11 else None,
-                distNSU=distNSU,
-                consNSU=consNSU,
-                consChNFe=consChNFe,
-            ),
-        )
+        pass
